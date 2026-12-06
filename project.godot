@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Tidewatch Crossing - Harbour Edition"
-run/main_scene="res://levels/level_01/main.tscn"
+run/main_scene="res://campaign.tscn"
 
 [display]
 

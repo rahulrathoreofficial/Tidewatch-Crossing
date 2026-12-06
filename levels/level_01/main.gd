@@ -151,6 +151,9 @@ func make_coast() -> void:
         var angle := i*PI/2
         var tick := box(dock,Vector3(sin(angle)*0.45,0.129,cos(angle)*0.45),Vector3(0.07,0.03,0.15),INK)
         tick.rotation.y = angle
+    make_harbour_life()
+
+func make_harbour_life() -> void:
     boat = group(self,Vector3(-2,-1.56,5.5))
     var hull := round_part(boat,Vector3.ZERO,0.55,0.85,0.30,CORAL,6)
     hull.scale.z = 0.47
@@ -257,7 +260,7 @@ func make_keeper() -> void:
     round_part(robot,Vector3(0.22,1.35,0),0.03,0.03,0.28,INK)
     round_part(robot,Vector3(0.22,1.51,0),0.08,0.06,0.10,CORAL)
 
-func make_ui() -> void:
+func make_ui(port_name := "Tidewatch Crossing", port_number := 1, hint := "Find the mint switch to lower the bridge.") -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
     var chip := ColorRect.new()
@@ -266,14 +269,14 @@ func make_ui() -> void:
     chip.size = Vector2(244,67)
     chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
     layer.add_child(chip)
-    label(chip,"01   /   KEEPER ISLANDS",Vector2(14,7),12,MINT)
-    label(chip,"Tidewatch Crossing",Vector2(13,23),23,CREAM)
+    label(chip,"%02d   /   KEEPER ISLANDS" % port_number,Vector2(14,7),12,MINT)
+    label(chip,port_name,Vector2(13,23),23,CREAM)
     var footer := ColorRect.new()
     footer.color = Color(INK)
     footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
     footer.offset_top = -40
     layer.add_child(footer)
-    status = label(footer,"Find the mint switch to lower the bridge.",Vector2(18,8),15,CREAM)
+    status = label(footer,hint,Vector2(18,8),15,CREAM)
     var keys := label(footer,"WASD / arrows or swipe    ·    R restart",Vector2.ZERO,14,MINT)
     keys.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
     keys.offset_left = -280
@@ -287,14 +290,14 @@ func label(parent: Control, words: String, pos: Vector2, size_px: int, tint: Str
     node.position = pos
     return node
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
         get_tree().reload_current_scene()
     if event is InputEventScreenTouch:
         if event.pressed:
             swipe_origin = event.position
         elif finished:
-            get_tree().reload_current_scene()
+            return
         else:
             var drag: Vector2 = event.position - swipe_origin
             if drag.length() >= 16:
@@ -332,9 +335,7 @@ func move(direction: Vector2i) -> void:
     if walking or finished:
         return
     var target := cell+direction
-    if target.y<0 or target.y>=MAP.size() or target.x<0 or target.x>=MAP[target.y].length():
-        return
-    if MAP[target.y][target.x] != "p" or (target == SPAN and not opened):
+    if not can_enter(target):
         return
     walking = true
     var start := location(cell)
@@ -355,6 +356,14 @@ func move(direction: Vector2i) -> void:
     await step.finished
     cell = target
     walking = false
+    arrived()
+
+func can_enter(target: Vector2i) -> bool:
+    if target.y<0 or target.y>=MAP.size() or target.x<0 or target.x>=MAP[target.y].length():
+        return false
+    return MAP[target.y][target.x] == "p" and (target != SPAN or opened)
+
+func arrived() -> void:
     if cell == SWITCH and not opened and not lowering:
         lowering = true
         status.text = "Lowering the drawbridge…"
@@ -367,11 +376,14 @@ func move(direction: Vector2i) -> void:
         lowering = false
         status.text = "Cross to the brass pad beside the lighthouse."
     elif cell == DOCK:
-        finished = true
-        beam.show()
-        lamp.material_override = material("#ffdc73")
-        status.text = "Beacon lit!   ·   Tap or press R to play again."
-        robot.rotation.y = 0.4
-        var cheer := create_tween().set_loops(2)
-        cheer.tween_property(robot,"position:y",0.52,0.20).set_trans(Tween.TRANS_SINE)
-        cheer.tween_property(robot,"position:y",0.0,0.20).set_trans(Tween.TRANS_SINE)
+        light_beacon()
+
+func light_beacon() -> void:
+    finished = true
+    beam.show()
+    lamp.material_override = material("#ffdc73")
+    status.text = "Beacon lit!"
+    robot.rotation.y = 0.4
+    var cheer := create_tween().set_loops(2)
+    cheer.tween_property(robot,"position:y",0.52,0.20).set_trans(Tween.TRANS_SINE)
+    cheer.tween_property(robot,"position:y",0.0,0.20).set_trans(Tween.TRANS_SINE)
