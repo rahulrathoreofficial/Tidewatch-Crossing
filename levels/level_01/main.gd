@@ -338,6 +338,7 @@ func move(direction: Vector2i) -> void:
     if not can_enter(target):
         return
     walking = true
+    HarbourAudio.hop()
     var start := location(cell)
     var end := location(target)
     var facing := robot.rotation.y
@@ -366,6 +367,7 @@ func can_enter(target: Vector2i) -> bool:
 func arrived() -> void:
     if cell == SWITCH and not opened and not lowering:
         lowering = true
+        HarbourAudio.turn_bridge(0.78)
         status.text = "Lowering the drawbridge…"
         var unfold := create_tween().set_parallel()
         unfold.tween_property(button,"position:y",-0.10,0.18)
@@ -380,6 +382,7 @@ func arrived() -> void:
 
 func light_beacon() -> void:
     finished = true
+    HarbourAudio.celebrate()
     beam.show()
     lamp.material_override = material("#ffdc73")
     status.text = "Beacon lit!"

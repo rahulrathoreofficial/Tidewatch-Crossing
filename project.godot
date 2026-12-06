@@ -8,6 +8,10 @@ config_version=5
 config/name="Tidewatch Crossing - Harbour Edition"
 run/main_scene="res://campaign.tscn"
 
+[autoload]
+
+HarbourAudio="*res://audio/harbour_audio.gd"
+
 [display]
 
 window/size/viewport_width=960

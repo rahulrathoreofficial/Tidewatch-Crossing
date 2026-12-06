@@ -146,6 +146,7 @@ func arrived() -> void:
         var mask: int = SWITCHES[kind]
         power ^= mask
         lowering = true
+        HarbourAudio.turn_bridge(0.40)
         var turn := create_tween().set_parallel()
         for gate: Dictionary in gates.values():
             if mask & int(gate.bit):

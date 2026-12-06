@@ -36,6 +36,7 @@ func _ready() -> void:
     visit(current)
 
 func visit(number: int) -> void:
+    HarbourAudio.enter_island()
     if is_instance_valid(level):
         remove_child(level)
         level.queue_free()
